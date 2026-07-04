@@ -1,0 +1,51 @@
+# 한국 자영업자 창업·폐업 분석·예측 — 설정
+
+data:
+  source: synthetic        # synthetic | aggregate | snapshots | localdata | sequences | real
+  n_samples: 3000
+  seed: 42
+  # source=sequences(M3b): 동종업체수 궤적 합성 → Cox vs GBM vs LSTM 비교 벤치마크
+  sequences:
+    n_samples: 2000
+    n_steps: 8             # 관측 분기 수(궤적 길이)
+  real_path: ./data/panel.parquet   # source=real(완성 개별 패널) 일 때 사용
+  observation_window_months: 60
+  # source=aggregate(M2a): 골목상권/국세청 집계 → Top10·생존율 실수치
+  aggregate:
+    # golmok(OA-15577) | nts100(국세청 신규사업자 wide) | nts_survival(국세청 생존율) | kostat(기업생멸)
+    profile: golmok
+    path: ./data/golmok_store.csv         # 다운로드 경로 (docs/DATASETS.md M2a)
+  # source=snapshots(M2b): 소진공 상가정보 분기 스냅샷 → 폐업이벤트 → 개별 생존패널
+  snapshots:
+    dir: ./data/store_info        # 분기별 상가정보 CSV 디렉토리(파일명에 YYYYMM)
+    cohort: entrants              # entrants(좌측절단 제거, 권장) | all
+    # M3a 공변량 조인(선택): 있으면 Cox·분류기를 실데이터로 적합
+    region_covariates: ./data/region_covariates.csv   # 지역별 인구·소득·임대료
+    national:                     # 전국 상수(지역 변동 無 → Cox 제외, 분류기 상수)
+      loan_rate: 5.1
+      labor_cost: 210.0
+  # source=localdata: 행안부 인허가데이터 → 개업·폐업일자로 직접 생존패널(M2b 대안)
+  localdata:
+    path: ./data/localdata.csv    # LOCALDATA 다운로드 CSV(cp949)
+    observation_end:              # 우측절단 기준일(YYYY-MM-DD; 비우면 데이터 최신일)
+    region_covariates: ./data/region_covariates.csv   # 설정 시 Cox·분류기까지
+    national: {loan_rate: 5.1, labor_cost: 210.0}
+
+analysis:
+  survival_horizon_months: 36   # 3년 생존율 기준 (골목상권 ③기준)
+  top_n: 10
+  typology_axes: [founding_type, motive_type, is_franchise]
+
+model:
+  classifier_backend: auto      # auto | catboost | sklearn
+  test_size: 0.25
+  random_state: 42
+
+# 한국은행(2017) Cox 검증 결정요인 = 모델 공변량
+covariates:
+  - rent
+  - loan_rate
+  - labor_cost
+  - local_population
+  - income_per_capita
+  - competitor_count

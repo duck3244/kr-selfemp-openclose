@@ -1,0 +1,21 @@
+[project]
+name = "kr-selfemp-openclose"
+version = "0.1.0"
+description = "한국 자영업자 창업·폐업 분석·예측 (Top10 업종/유형 + 생존분석 + 폐업분류)"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W"]
+ignore = ["E501"]  # 한글 주석 길이 여유
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI 라우트의 Depends()를 기본인자로 호출하는 것은 권장 패턴(B008 오탐).
+"src/api/app.py" = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

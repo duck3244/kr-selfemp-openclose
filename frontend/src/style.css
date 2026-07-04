@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-ink text-gray-200 antialiased;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-panel p-4 shadow-sm;
+  }
+  .card-title {
+    @apply mb-3 text-sm font-semibold text-gray-100;
+  }
+  .field {
+    @apply w-full rounded-md border border-line bg-ink px-2 py-1.5 text-sm text-gray-100
+           focus:border-accent focus:outline-none;
+  }
+  .btn {
+    @apply rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-ink
+           hover:opacity-90 disabled:opacity-50;
+  }
+  .th {
+    @apply border-b border-line px-2 py-1.5 text-left font-medium text-muted;
+  }
+  .td {
+    @apply border-b border-line/60 px-2 py-1.5 text-gray-200;
+  }
+  .badge {
+    @apply inline-block rounded px-1.5 py-0.5 text-xs font-semibold uppercase;
+  }
+}
